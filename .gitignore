@@ -1,0 +1,54 @@
+# Flutter / Dart
+.dart_tool/
+.pub/
+.pub-cache/
+.packages
+build/
+*.lock
+*.iml
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+*.log
+*.key
+*.jks
+
+# Android
+android/app/*.jks
+android/key.properties
+android/local.properties
+android/.gradle/
+android/.idea/
+android/build/
+android/app/build/
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/App.framework/
+ios/Flutter/Flutter.framework/
+ios/Flutter/Flutter.podspec
+ios/Flutter/Flutter.xcconfig
+ios/.generated/
+ios/.idea/
+ios/build/
+ios/Runner/GeneratedPluginRegistrant.*
+ios/Podfile.lock
+
+# macOS
+macos/Pods/
+macos/.symlinks/
+macos/Flutter/Generated.xcconfig
+macos/Flutter/flutter_export_environment.sh
+macos/Flutter/Flutter.framework/
+macos/Flutter/Flutter.podspec
+macos/Flutter/Flutter.xcconfig
+macos/.generated/
+macos/.idea/
+macos/build/
+macos/Runner/GeneratedPluginRegistrant.*
+macos/Podfile.lock
