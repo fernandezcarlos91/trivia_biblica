@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 void main() {
-  runApp(MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  MobileAds.instance.initialize();
+  runApp(const MyApp());
 }
 
 // ============================================
@@ -14,9 +17,9 @@ class Question {
   final String question;
   final List<String> options;
   final int correctAnswerIndex;
-  final int difficulty; // 1: Fácil (1-5), 2: Medio (6-10), 3: Difícil (11-15), 4: Experto (16-20)
+  final int difficulty; // 1: Fácil, 2: Medio, 3: Difícil, 4: Experto
 
-  Question({
+  const Question({
     required this.question,
     required this.options,
     required this.correctAnswerIndex,
@@ -47,129 +50,131 @@ final List<String> scoreTree = [
   "10,000,000 Pts", // Gran Premio Final
 ];
 
-// BANCO DE PREGUNTAS AMPLIO (Puedes agregar todas las que quieras aquí)
+// BANCO DE PREGUNTAS AMPLIO
 final List<Question> masterQuestionBank = [
   // ============================================
   // NIVEL 1: FÁCIL (Dificultad 1 - Preguntas 1 a 5)
   // ============================================
-  Question(question: '¿Quién construyó el arca?', options: ['Moisés', 'Noé', 'Abraham', 'David'], correctAnswerIndex: 1, difficulty: 1),
-  Question(question: '¿En cuántos días creó Dios el mundo?', options: ['5 días', '6 días', '7 días', '8 días'], correctAnswerIndex: 1, difficulty: 1),
-  Question(question: '¿Quién fue el primer hombre?', options: ['Adán', 'Eva', 'Caín', 'Abel'], correctAnswerIndex: 0, difficulty: 1),
-  Question(question: '¿En qué ciudad nació Jesús?', options: ['Jerusalén', 'Belén', 'Nazaret', 'Cafarnaúm'], correctAnswerIndex: 1, difficulty: 1),
-  Question(question: '¿Quién fue tragado por un gran pez?', options: ['Moisés', 'David', 'Jonás', 'Daniel'], correctAnswerIndex: 2, difficulty: 1),
-  Question(question: '¿Qué gigante fue derrotado por David?', options: ['Goliat', 'Samsón', 'Saúl', 'Absalón'], correctAnswerIndex: 0, difficulty: 1),
-  Question(question: '¿Cuántos mandamientos le dio Dios a Moisés?', options: ['5', '7', '10', '12'], correctAnswerIndex: 2, difficulty: 1),
-  Question(question: '¿Quién era la esposa de Adán?', options: ['Sara', 'María', 'Eva', 'Rut'], correctAnswerIndex: 2, difficulty: 1),
-  Question(question: '¿Cuál es el primer libro de la Biblia?', options: ['Éxodo', 'Génesis', 'Levítico', 'Mateo'], correctAnswerIndex: 1, difficulty: 1),
-  Question(question: '¿Quién traicionó a Jesús por 30 piezas de plata?', options: ['Pedro', 'Tomás', 'Judas Iscariote', 'Juan'], correctAnswerIndex: 2, difficulty: 1),
-  Question(question: '¿En qué animal entró Jesús a Jerusalén?', options: ['Un caballo', 'Un asno', 'Un camello', 'Una mula'], correctAnswerIndex: 1, difficulty: 1),
-  Question(question: '¿Qué instrumento tocaba David para calmar al rey Saúl?', options: ['Flauta', 'Trompeta', 'Arpa', 'Tambor'], correctAnswerIndex: 2, difficulty: 1),
-  Question(question: '¿Quién fue la madre terrenal de Jesús?', options: ['Marta', 'María', 'Isabel', 'Salomé'], correctAnswerIndex: 1, difficulty: 1),
-  Question(question: '¿Quién recibió los diez mandamientos en el monte Sinaí?', options: ['Moisés', 'Aarón', 'Josué', 'Samuel'], correctAnswerIndex: 0, difficulty: 1),
-  Question(question: '¿Cómo se llamaba el mar que Dios abrió para Israel?', options: ['Mar Muerto', 'Mar Rojo', 'Mar de Galilea', 'Mar Mediterráneo'], correctAnswerIndex: 1, difficulty: 1),
-  Question(question: '¿Quién fue resucitado por Jesús tras llevar cuatro días muerto?', options: ['Lázaro', 'Esteban', 'Zaqueo', 'Nicodemo'], correctAnswerIndex: 0, difficulty: 1),
-  Question(question: '¿Qué ave envió Noé primero fuera del arca?', options: ['Paloma', 'Cuervo', 'Águila', 'Gorrión'], correctAnswerIndex: 1, difficulty: 1),
-  Question(question: '¿Cuál es el último libro de la Biblia?', options: ['Daniel', 'Hechos', 'Apocalipsis', 'Malaquías'], correctAnswerIndex: 2, difficulty: 1),
-  Question(question: '¿Quién sobrevivió en el foso de los leones?', options: ['Daniel', 'José', 'Sansón', 'Jeremías'], correctAnswerIndex: 0, difficulty: 1),
-  Question(question: '¿A qué se dedicaban Pedro y Andrés antes de seguir a Jesús?', options: ['Carpinteros', 'Pescadores', 'Cobradores de impuestos', 'Pastores'], correctAnswerIndex: 1, difficulty: 1),
-  Question(question: '¿Quién fue el hermano de Abel?', options: ['Seth', 'Caín', 'Enoc', 'Lamec'], correctAnswerIndex: 1, difficulty: 1),
-  Question(question: '¿Qué milagro realizó Jesús en las bodas de Caná?', options: ['Multiplicó panes', 'Caminó sobre el agua', 'Convertir agua en vino', 'Sanó a un ciego'], correctAnswerIndex: 2, difficulty: 1),
-  Question(question: '¿Quién tenía una túnica de muchos colores?', options: ['José', 'Benjamín', 'Jacob', 'Esaú'], correctAnswerIndex: 0, difficulty: 1),
-  Question(question: '¿En qué río fue bautizado Jesús por Juan el Bautista?', options: ['Río Nilo', 'Río Jordán', 'Río Éufrates', 'Río Tigris'], correctAnswerIndex: 1, difficulty: 1),
-  Question(question: '¿Qué mujer se convirtió en estatua de sal por mirar atrás?', options: ['La esposa de Lot', 'La esposa de Noé', 'Sara', 'Rebeca'], correctAnswerIndex: 0, difficulty: 1),
+  const Question(question: '¿Quién construyó el arca?', options: ['Moisés', 'Noé', 'Abraham', 'David'], correctAnswerIndex: 1, difficulty: 1),
+  const Question(question: '¿En cuántos días creó Dios el mundo?', options: ['5 días', '6 días', '7 días', '8 días'], correctAnswerIndex: 1, difficulty: 1),
+  const Question(question: '¿Quién fue el primer hombre?', options: ['Adán', 'Eva', 'Caín', 'Abel'], correctAnswerIndex: 0, difficulty: 1),
+  const Question(question: '¿En qué ciudad nació Jesús?', options: ['Jerusalén', 'Belén', 'Nazaret', 'Cafarnaúm'], correctAnswerIndex: 1, difficulty: 1),
+  const Question(question: '¿Quién fue tragado por un gran pez?', options: ['Moisés', 'David', 'Jonás', 'Daniel'], correctAnswerIndex: 2, difficulty: 1),
+  const Question(question: '¿Qué gigante fue derrotado por David?', options: ['Goliat', 'Sansón', 'Saúl', 'Absalón'], correctAnswerIndex: 0, difficulty: 1),
+  const Question(question: '¿Cuántos mandamientos le dio Dios a Moisés?', options: ['5', '7', '10', '12'], correctAnswerIndex: 2, difficulty: 1),
+  const Question(question: '¿Quién era la esposa de Adán?', options: ['Sara', 'María', 'Eva', 'Rut'], correctAnswerIndex: 2, difficulty: 1),
+  const Question(question: '¿Cuál es el primer libro de la Biblia?', options: ['Éxodo', 'Génesis', 'Levítico', 'Mateo'], correctAnswerIndex: 1, difficulty: 1),
+  const Question(question: '¿Quién traicionó a Jesús por 30 piezas de plata?', options: ['Pedro', 'Tomás', 'Judas Iscariote', 'Juan'], correctAnswerIndex: 2, difficulty: 1),
+  const Question(question: '¿En qué animal entró Jesús a Jerusalén?', options: ['Un caballo', 'Un asno', 'Un camello', 'Una mula'], correctAnswerIndex: 1, difficulty: 1),
+  const Question(question: '¿Qué instrumento tocaba David para calmar al rey Saúl?', options: ['Flauta', 'Trompeta', 'Arpa', 'Tambor'], correctAnswerIndex: 2, difficulty: 1),
+  const Question(question: '¿Quién fue la madre terrenal de Jesús?', options: ['Marta', 'María', 'Isabel', 'Salomé'], correctAnswerIndex: 1, difficulty: 1),
+  const Question(question: '¿Quién recibió los diez mandamientos en el monte Sinaí?', options: ['Moisés', 'Aarón', 'Josué', 'Samuel'], correctAnswerIndex: 0, difficulty: 1),
+  const Question(question: '¿Cómo se llamaba el mar que Dios abrió para Israel?', options: ['Mar Muerto', 'Mar Rojo', 'Mar de Galilea', 'Mar Mediterráneo'], correctAnswerIndex: 1, difficulty: 1),
+  const Question(question: '¿Quién fue resucitado por Jesús tras llevar cuatro días muerto?', options: ['Lázaro', 'Esteban', 'Zaqueo', 'Nicodemo'], correctAnswerIndex: 0, difficulty: 1),
+  const Question(question: '¿Qué ave envió Noé primero fuera del arca?', options: ['Paloma', 'Cuervo', 'Águila', 'Gorrión'], correctAnswerIndex: 1, difficulty: 1),
+  const Question(question: '¿Cuál es el último libro de la Biblia?', options: ['Daniel', 'Hechos', 'Apocalipsis', 'Malaquías'], correctAnswerIndex: 2, difficulty: 1),
+  const Question(question: '¿Quién sobrevivió en el foso de los leones?', options: ['Daniel', 'José', 'Sansón', 'Jeremías'], correctAnswerIndex: 0, difficulty: 1),
+  const Question(question: '¿A qué se dedicaban Pedro y Andrés antes de seguir a Jesús?', options: ['Carpinteros', 'Pescadores', 'Cobradores de impuestos', 'Pastores'], correctAnswerIndex: 1, difficulty: 1),
+  const Question(question: '¿Quién fue el hermano de Abel?', options: ['Seth', 'Caín', 'Enoc', 'Lamec'], correctAnswerIndex: 1, difficulty: 1),
+  const Question(question: '¿Qué milagro realizó Jesús en las bodas de Caná?', options: ['Multiplicó panes', 'Caminó sobre el agua', 'Convertir agua en vino', 'Sanó a un ciego'], correctAnswerIndex: 2, difficulty: 1),
+  const Question(question: '¿Quién tenía una túnica de muchos colores?', options: ['José', 'Benjamín', 'Jacob', 'Esaú'], correctAnswerIndex: 0, difficulty: 1),
+  const Question(question: '¿En qué río fue bautizado Jesús por Juan el Bautista?', options: ['Río Nilo', 'Río Jordán', 'Río Éufrates', 'Río Tigris'], correctAnswerIndex: 1, difficulty: 1),
+  const Question(question: '¿Qué mujer se convirtió en estatua de sal por mirar atrás?', options: ['La esposa de Lot', 'La esposa de Noé', 'Sara', 'Rebeca'], correctAnswerIndex: 0, difficulty: 1),
 
   // ============================================
   // NIVEL 2: MEDIO (Dificultad 2 - Preguntas 6 a 10)
   // ============================================
-  Question(question: '¿Quién escribió la mayoría de los Salmos?', options: ['Moisés', 'David', 'Salomón', 'Isaías'], correctAnswerIndex: 1, difficulty: 2),
-  Question(question: '¿Quién dividió el Mar Rojo con su vara?', options: ['Josué', 'Moisés', 'Elías', 'Eliseo'], correctAnswerIndex: 1, difficulty: 2),
-  Question(question: '¿Qué rey construyó el Primer Templo de Jerusalén?', options: ['David', 'Saúl', 'Salomón', 'Ezequías'], correctAnswerIndex: 2, difficulty: 2),
-  Question(question: '¿Cuántos discípulos eligió Jesús originalmente?', options: ['7', '10', '12', '14'], correctAnswerIndex: 2, difficulty: 2),
-  Question(question: '¿Cuál es el libro más largo de la Biblia?', options: ['Génesis', 'Salmos', 'Isaías', 'Jeremías'], correctAnswerIndex: 1, difficulty: 2),
-  Question(question: '¿Quién fue el primer rey de Israel?', options: ['David', 'Salomón', 'Saúl', 'Roboam'], correctAnswerIndex: 2, difficulty: 2),
-  Question(question: '¿En qué monte recibió Moisés los diez mandamientos?', options: ['Monte Sinaí', 'Monte Carmelo', 'Monte Tabor', 'Monte Nebo'], correctAnswerIndex: 0, difficulty: 2),
-  Question(question: '¿Quién fue vendido por sus hermanos como esclavo a Egipto?', options: ['Benjamín', 'José', 'Judá', 'Rubén'], correctAnswerIndex: 1, difficulty: 2),
-  Question(question: '¿Cómo se llamaba el hombre más fuerte de la Biblia?', options: ['Goliat', 'Gedeón', 'Sansón', 'Saúl'], correctAnswerIndex: 2, difficulty: 2),
-  Question(question: '¿Qué reina arriesgó su vida para salvar al pueblo judío?', options: ['Vasti', 'Ester', 'Rut', 'Jezabel'], correctAnswerIndex: 1, difficulty: 2),
-  Question(question: '¿En cuántos evangelios se divide el Nuevo Testamento?', options: ['3', '4', '5', '12'], correctAnswerIndex: 1, difficulty: 2),
-  Question(question: '¿Qué apóstol negó a Jesús tres veces antes de que cantara el gallo?', options: ['Juan', 'Santiago', 'Pedro', 'Andrés'], correctAnswerIndex: 2, difficulty: 2),
-  Question(question: '¿Quién escribió la mayoría de las epístolas del Nuevo Testamento?', options: ['Pedro', 'Pablo', 'Juan', 'Santiago'], correctAnswerIndex: 1, difficulty: 2),
-  Question(question: '¿Qué comida envió Dios del cielo al pueblo de Israel en el desierto?', options: ['Trigo', 'Cereales', 'Maná', 'Higos'], correctAnswerIndex: 2, difficulty: 2),
-  Question(question: '¿Quién sucedió a Moisés como líder de Israel para entrar a Canaán?', options: ['Caleb', 'Aarón', 'Josué', 'Gedeón'], correctAnswerIndex: 2, difficulty: 2),
-  Question(question: '¿Qué ciudad se cayó tras dar el pueblo siete vueltas y tocar las trompetas?', options: ['Jericó', 'Babilonia', 'Sodoma', 'Nínive'], correctAnswerIndex: 0, difficulty: 2),
-  Question(question: '¿Quién fue la suegra de Rut?', options: ['Sara', 'Ana', 'Noemí', 'Isabel'], correctAnswerIndex: 2, difficulty: 2),
-  Question(question: '¿Cómo se llamaba el hombre rico de baja estatura que subió a un árbol para ver a Jesús?', options: ['Nicodemo', 'Zaqueo', 'Bartimeo', 'Cornelio'], correctAnswerIndex: 1, difficulty: 2),
-  Question(question: '¿Qué profeta anunció el nacimiento del Mesías de una virgen?', options: ['Jeremías', 'Isaías', 'Ezequiel', 'Daniel'], correctAnswerIndex: 1, difficulty: 2),
-  Question(question: '¿Quién fue el primer mártir cristiano apedreado por su fe?', options: ['Esteban', 'Felipe', 'Santiago', 'Pablo'], correctAnswerIndex: 0, difficulty: 2),
-  Question(question: '¿Con qué alimento multiplicó Jesús para alimentar a más de 5,000 personas?', options: ['5 panes y 2 peces', '7 panes y 3 peces', '10 panes y 5 peces', '4 panes y 2 peces'], correctAnswerIndex: 0, difficulty: 2),
-  Question(question: '¿Cómo se llamaban las dos ciudades destruidas por fuego y azufre?', options: ['Sodoma y Gomorra', 'Tiro y Sidón', 'Jericó y Hai', 'Nínive y Babilonia'], correctAnswerIndex: 0, difficulty: 2),
-  Question(question: '¿Qué profeta desafió a los 450 profetas de Baal en el Monte Carmelo?', options: ['Eliseo', 'Elías', 'Samuel', 'Nathan'], correctAnswerIndex: 1, difficulty: 2),
-  Question(question: '¿Cuántas tribus componían la nación de Israel?', options: ['10', '12', '14', '7'], correctAnswerIndex: 1, difficulty: 2),
-  Question(question: '¿A qué ciudad huía Jonás cuando intentó escapar de Dios?', options: ['Nínive', 'Tarsis', 'Damasco', 'Jope'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿Quién escribió la mayoría de los Salmos?', options: ['Moisés', 'David', 'Salomón', 'Isaías'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿Quién dividió el Mar Rojo con su vara?', options: ['Josué', 'Moisés', 'Elías', 'Eliseo'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿Qué rey construyó el Primer Templo de Jerusalén?', options: ['David', 'Saúl', 'Salomón', 'Ezequías'], correctAnswerIndex: 2, difficulty: 2),
+  const Question(question: '¿Cuántos discípulos eligió Jesús originalmente?', options: ['7', '10', '12', '14'], correctAnswerIndex: 2, difficulty: 2),
+  const Question(question: '¿Cuál es el libro más largo de la Biblia?', options: ['Génesis', 'Salmos', 'Isaías', 'Jeremías'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿Quién fue el primer rey de Israel?', options: ['David', 'Salomón', 'Saúl', 'Roboam'], correctAnswerIndex: 2, difficulty: 2),
+  const Question(question: '¿En qué monte recibió Moisés los diez mandamientos?', options: ['Monte Sinaí', 'Monte Carmelo', 'Monte Tabor', 'Monte Nebo'], correctAnswerIndex: 0, difficulty: 2),
+  const Question(question: '¿Quién fue vendido por sus hermanos como esclavo a Egipto?', options: ['Benjamín', 'José', 'Judá', 'Rubén'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿Cómo se llamaba el hombre más fuerte de la Biblia?', options: ['Goliat', 'Gedeón', 'Sansón', 'Saúl'], correctAnswerIndex: 2, difficulty: 2),
+  const Question(question: '¿Qué reina arriesgó su vida para salvar al pueblo judío?', options: ['Vasti', 'Ester', 'Rut', 'Jezabel'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿En cuántos evangelios se divide el Nuevo Testamento?', options: ['3', '4', '5', '12'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿Qué apóstol negó a Jesús tres veces antes de que cantara el gallo?', options: ['Juan', 'Santiago', 'Pedro', 'Andrés'], correctAnswerIndex: 2, difficulty: 2),
+  const Question(question: '¿Quién escribió la mayoría de las epístolas del Nuevo Testamento?', options: ['Pedro', 'Pablo', 'Juan', 'Santiago'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿Qué comida envió Dios del cielo al pueblo de Israel en el desierto?', options: ['Trigo', 'Cereales', 'Maná', 'Higos'], correctAnswerIndex: 2, difficulty: 2),
+  const Question(question: '¿Quién sucedió a Moisés como líder de Israel para entrar a Canaán?', options: ['Caleb', 'Aarón', 'Josué', 'Gedeón'], correctAnswerIndex: 2, difficulty: 2),
+  const Question(question: '¿Qué ciudad se cayó tras dar el pueblo siete vueltas y tocar las trompetas?', options: ['Jericó', 'Babilonia', 'Sodoma', 'Nínive'], correctAnswerIndex: 0, difficulty: 2),
+  const Question(question: '¿Quién fue la suegra de Rut?', options: ['Sara', 'Ana', 'Noemí', 'Isabel'], correctAnswerIndex: 2, difficulty: 2),
+  const Question(question: '¿Cómo se llamaba el hombre rico de baja estatura que subió a un árbol para ver a Jesús?', options: ['Nicodemo', 'Zaqueo', 'Bartimeo', 'Cornelio'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿Qué profeta anunció el nacimiento del Mesías de una virgen?', options: ['Jeremías', 'Isaías', 'Ezequiel', 'Daniel'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿Quién fue el primer mártir cristiano apedreado por su fe?', options: ['Esteban', 'Felipe', 'Santiago', 'Pablo'], correctAnswerIndex: 0, difficulty: 2),
+  const Question(question: '¿Con qué alimento multiplicó Jesús para alimentar a más de 5,000 personas?', options: ['5 panes y 2 peces', '7 panes y 3 peces', '10 panes y 5 peces', '4 panes y 2 peces'], correctAnswerIndex: 0, difficulty: 2),
+  const Question(question: '¿Cómo se llamaban las dos ciudades destruidas por fuego y azufre?', options: ['Sodoma y Gomorra', 'Tiro y Sidón', 'Jericó y Hai', 'Nínive y Babilonia'], correctAnswerIndex: 0, difficulty: 2),
+  const Question(question: '¿Qué profeta desafió a los 450 profetas de Baal en el Monte Carmelo?', options: ['Eliseo', 'Elías', 'Samuel', 'Natán'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿Cuántas tribus componían la nación de Israel?', options: ['10', '12', '14', '7'], correctAnswerIndex: 1, difficulty: 2),
+  const Question(question: '¿A qué ciudad huía Jonás cuando intentó escapar de Dios?', options: ['Nínive', 'Tarsis', 'Damasco', 'Jope'], correctAnswerIndex: 1, difficulty: 2),
 
   // ============================================
   // NIVEL 3: DIFÍCIL (Dificultad 3 - Preguntas 11 a 15)
   // ============================================
-  Question(question: '¿Cuántos años vivió Matusalén?', options: ['900 años', '930 años', '950 años', '969 años'], correctAnswerIndex: 3, difficulty: 3),
-  Question(question: '¿Quién vio la escritura en la pared durante un banquete?', options: ['Nabucodonosor', 'Belsasar', 'Darío', 'Ciro'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿Qué apóstol dudó de la resurrección de Jesús hasta ver sus heridas?', options: ['Pedro', 'Juan', 'Tomás', 'Mateo'], correctAnswerIndex: 2, difficulty: 3),
-  Question(question: '¿Quién fue el padre de Juan el Bautista?', options: ['Zacarías', 'José', 'Simeón', 'Anás'], correctAnswerIndex: 0, difficulty: 3),
-  Question(question: '¿Quién escribió el libro de Apocalipsis?', options: ['Pedro', 'Pablo', 'Juan', 'Lucas'], correctAnswerIndex: 2, difficulty: 3),
-  Question(question: '¿En qué isla estaba exiliado Juan cuando escribió Apocalipsis?', options: ['Chipre', 'Creta', 'Patmos', 'Malta'], correctAnswerIndex: 2, difficulty: 3),
-  Question(question: '¿Quién fue el sabio rey conocido por proponer cortar un bebé a la mitad?', options: ['David', 'Salomón', 'Ezequías', 'Josías'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿Cómo se llamaba la mujer que traicionó a Sansón cortándole el cabello?', options: ['Dalila', 'Jezabel', 'Salomé', 'Atalía'], correctAnswerIndex: 0, difficulty: 3),
-  Question(question: '¿Quién fue llevado al cielo en un carro de fuego?', options: ['Enoch', 'Elías', 'Moisés', 'Eliseo'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿Qué juez gobernó sobre Israel bajo una palmera?', options: ['Débora', 'Gedeón', 'Jefté', 'Samsón'], correctAnswerIndex: 0, difficulty: 3),
-  Question(question: '¿Cómo se llamaba la esposa de Abraham y madre de Isaac?', options: ['Agar', 'Sara', 'Rebeca', 'Lea'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿Qué rey de Babilonia destruyó el Primer Templo de Jerusalén?', options: ['Senaquerib', 'Nabucodonosor II', 'Ciro el Grande', 'Xerxes'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿Cómo se llamaba el médico amado que escribió un evangelio y Hechos?', options: ['Marcos', 'Lucas', 'Mateo', 'Tito'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿Qué rey judío mandó a buscar a Mefiboset, el hijo lisiado de Jonatán?', options: ['Saúl', 'David', 'Salomón', 'Asá'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿A qué monte llevó Moisés al pueblo para ver la Tierra Prometida antes de morir?', options: ['Monte Nebo', 'Monte Sinaí', 'Monte Ararat', 'Monte de los Olivos'], correctAnswerIndex: 0, difficulty: 3),
-  Question(question: '¿En qué idioma se escribió originalmente la mayor parte del Antiguo Testamento?', options: ['Griego', 'Hebreo', 'Arameo', 'Latín'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿Quién fue el Sumo Sacerdote que juzgó a Jesús durante su juicio nocturno?', options: ['Anás', 'Caifás', 'Gamaliel', 'Nicodemo'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿Qué oficial romano creyó en Dios y fue bautizado por Pedro en Cesarea?', options: ['Cornelio', 'Julio', 'Sergio Paulo', 'Claudio'], correctAnswerIndex: 0, difficulty: 3),
-  Question(question: '¿Quién era el joven discípulo y acompañante a quien Pablo escribió dos cartas?', options: ['Tito', 'Timoteo', 'Silas', 'Barnabé'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿Qué plaga fue la última en caer sobre Egipto antes del Éxodo?', options: ['Granizo', 'Langostas', 'Muerte de los primogénitos', 'Tinieblas'], correctAnswerIndex: 2, difficulty: 3),
-  Question(question: '¿Qué hombre de la Biblia vivió exactamente 930 años?', options: ['Adán', 'Noé', 'Matusalén', 'Seth'], correctAnswerIndex: 0, difficulty: 3),
-  Question(question: '¿Cómo se llamaba el profeta que reprendió al rey David por su pecado con Betsabé?', options: ['Gad', 'Natán', 'Samuel', 'Ahías'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿En qué lugar Jesús oró sudando como grandes gotas de sangre?', options: ['Gólgota', 'Getsemaní', 'Betania', 'Nazaret'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿Quién fue la primera persona en ver a Jesús resucitado?', options: ['Pedro', 'María Magdalena', 'Juan', 'Su madre María'], correctAnswerIndex: 1, difficulty: 3),
-  Question(question: '¿Qué libro de la Biblia contiene la frase "Todo tiene su tiempo"?', options: ['Proverbios', 'Eclesiastés', 'Cantares', 'Job'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Cuántos años vivió Matusalén?', options: ['900 años', '930 años', '950 años', '969 años'], correctAnswerIndex: 3, difficulty: 3),
+  const Question(question: '¿Quién vio la escritura en la pared durante un banquete?', options: ['Nabucodonosor', 'Belsasar', 'Darío', 'Ciro'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Qué apóstol dudó de la resurrección de Jesús hasta ver sus heridas?', options: ['Pedro', 'Juan', 'Tomás', 'Mateo'], correctAnswerIndex: 2, difficulty: 3),
+  const Question(question: '¿Quién fue el padre de Juan el Bautista?', options: ['Zacarías', 'José', 'Simeón', 'Anás'], correctAnswerIndex: 0, difficulty: 3),
+  const Question(question: '¿Quién escribió el libro de Apocalipsis?', options: ['Pedro', 'Pablo', 'Juan', 'Lucas'], correctAnswerIndex: 2, difficulty: 3),
+  const Question(question: '¿En qué isla estaba exiliado Juan cuando escribió Apocalipsis?', options: ['Chipre', 'Creta', 'Patmos', 'Malta'], correctAnswerIndex: 2, difficulty: 3),
+  const Question(question: '¿Quién fue el sabio rey conocido por proponer cortar un bebé a la mitad?', options: ['David', 'Salomón', 'Ezequías', 'Josías'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Cómo se llamaba la mujer que traicionó a Sansón cortándole el cabello?', options: ['Dalila', 'Jezabel', 'Salomé', 'Atalía'], correctAnswerIndex: 0, difficulty: 3),
+  const Question(question: '¿Quién fue llevado al cielo en un carro de fuego?', options: ['Enoc', 'Elías', 'Moisés', 'Eliseo'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Qué juez gobernó sobre Israel bajo una palmera?', options: ['Débora', 'Gedeón', 'Jefté', 'Sansón'], correctAnswerIndex: 0, difficulty: 3),
+  const Question(question: '¿Cómo se llamaba la esposa de Abraham y madre de Isaac?', options: ['Agar', 'Sara', 'Rebeca', 'Lea'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Qué rey de Babilonia destruyó el Primer Templo de Jerusalén?', options: ['Senaquerib', 'Nabucodonosor II', 'Ciro el Grande', 'Jerjes'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Cómo se llamaba el médico amado que escribió un evangelio y Hechos?', options: ['Marcos', 'Lucas', 'Mateo', 'Tito'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Qué rey judío mandó a buscar a Mefiboset, el hijo lisiado de Jonatán?', options: ['Saúl', 'David', 'Salomón', 'Asá'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿A qué monte llevó Moisés al pueblo para ver la Tierra Prometida antes de morir?', options: ['Monte Nebo', 'Monte Sinaí', 'Monte Ararat', 'Monte de los Olivos'], correctAnswerIndex: 0, difficulty: 3),
+  const Question(question: '¿En qué idioma se escribió originalmente la mayor parte del Antiguo Testamento?', options: ['Griego', 'Hebreo', 'Arameo', 'Latín'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Quién fue el Sumo Sacerdote que juzgó a Jesús durante su juicio nocturno?', options: ['Anás', 'Caifás', 'Gamaliel', 'Nicodemo'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Qué oficial romano creyó en Dios y fue bautizado por Pedro en Cesarea?', options: ['Cornelio', 'Julio', 'Sergio Paulo', 'Claudio'], correctAnswerIndex: 0, difficulty: 3),
+  const Question(question: '¿Quién era el joven discípulo y acompañante a quien Pablo escribió dos cartas?', options: ['Tito', 'Timoteo', 'Silas', 'Bernabé'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Qué plaga fue la última en caer sobre Egipto antes del Éxodo?', options: ['Granizo', 'Langostas', 'Muerte de los primogénitos', 'Tinieblas'], correctAnswerIndex: 2, difficulty: 3),
+  const Question(question: '¿Qué hombre de la Biblia vivió exactamente 930 años?', options: ['Adán', 'Noé', 'Matusalén', 'Seth'], correctAnswerIndex: 0, difficulty: 3),
+  const Question(question: '¿Cómo se llamaba el profeta que reprendió al rey David por su pecado con Betsabé?', options: ['Gad', 'Natán', 'Samuel', 'Ahías'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿En qué lugar Jesús oró sudando como grandes gotas de sangre?', options: ['Gólgota', 'Getsemaní', 'Betania', 'Nazaret'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Quién fue la primera persona en ver a Jesús resucitado?', options: ['Pedro', 'María Magdalena', 'Juan', 'Su madre María'], correctAnswerIndex: 1, difficulty: 3),
+  const Question(question: '¿Qué libro de la Biblia contiene la frase "Todo tiene su tiempo"?', options: ['Proverbios', 'Eclesiastés', 'Cantares', 'Job'], correctAnswerIndex: 1, difficulty: 3),
 
   // ============================================
   // NIVEL 4: EXPERTO (Dificultad 4 - Preguntas 16 a 20)
   // ============================================
-  Question(question: '¿Cómo se llamaba el monte donde Abraham fue a sacrificar a Isaac?', options: ['Monte Sinaí', 'Monte Carmelo', 'Monte Moriah', 'Monte de los Olivos'], correctAnswerIndex: 2, difficulty: 4),
-  Question(question: '¿En qué idioma se escribió originalmente la mayor parte del Nuevo Testamento?', options: ['Hebreo', 'Arameo', 'Griego Koiné', 'Latín'], correctAnswerIndex: 2, difficulty: 4),
-  Question(question: '¿Qué juez de Israel usó vellones de lana para pedir una señal a Dios?', options: ['Samsón', 'Gedeón', 'Jefté', 'Barac'], correctAnswerIndex: 1, difficulty: 4),
-  Question(question: '¿Cuál era el verdadero nombre de Pablo de Tarso antes de su conversión?', options: ['Saulo', 'Silas', 'Simón', 'Samuel'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Quién fue el rey de Salem y sacerdote del Dios Altísimo que bendijo a Abram?', options: ['Melquisedec', 'Jetro', 'Balaam', 'Abimelec'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Qué rey judío vio su vida extendida 15 años tras orar fervientemente?', options: ['Ezequías', 'Josías', 'Manasés', 'Uzías'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Cómo se llamaba la sierva que olvidó abrir la puerta a Pedro por la alegría cuando salió de la cárcel?', options: ['Rode', 'Tabita', 'Lidia', 'Priscila'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Quién fue el hombre que cayó de una ventana en Troas mientras Pablo predicaba un largo discurso?', options: ['Eutico', 'Tlemón', 'Epafrodito', 'Onésimo'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Cómo se llamaba el suegro de Moisés, sacerdote de Madián?', options: ['Jetro', 'Labán', 'Balaam', 'Melquisedec'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿En qué lugar de la crucifixión Jesús fue colocado, cuyo nombre significa "Lugar de la Calavera"?', options: ['Gólgota', 'Getsemaní', 'Cenáculo', 'Aceldama'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Cuál era el nombre de la madre de Samuel que oró fervientemente en el tabernáculo?', options: ['Penina', 'Ana', 'Sefora', 'Miriám'], correctAnswerIndex: 1, difficulty: 4),
-  Question(question: '¿Qué rey mandó a quemar el rollo de las profecías escritas por Jeremías con un cortaplumas?', options: ['Joacim', 'Sedequías', 'Ezequías', 'Josías'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Cómo se llamaba la mujer vendedora de púrpura que se convirtió al cristianismo en Filipos?', options: ['Lidia', 'Priscila', 'Febe', 'Evodia'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Cuál fue el nombre del siervo del Sumo Sacerdote a quien Pedro le cortó la oreja?', options: ['Malco', 'Barabás', 'Cornelio', 'Ananías'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Quién fue el padre del rey Saúl?', options: ['Cis', 'Abner', 'Ner', 'Isboset'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Qué profeta menor se casó con una mujer infiel llamada Gomer por mandato divino?', options: ['Oseas', 'Amós', 'Miqueas', 'Hageo'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Cómo se llamaba el lugar donde Jacob luchó con un ángel y recibió el nombre de Israel?', options: ['Peniel', 'Betel', 'Mahanaim', 'Siquem'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Qué reyes reinaron en el Reino del Norte (Israel) tras la división de la nación?', options: ['Jeroboam', 'Roboam', 'Ezequías', 'Josafat'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Qué libro de la Biblia está escrito completamente como un poema lírico de amor?', options: ['Cantares', 'Eclesiastés', 'Proverbios', 'Lamentaciones'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Quién ayudó a cargar la cruz de Jesús en el camino hacia el Calvario?', options: ['Simón de Cirene', 'José de Arimatea', 'Nicodemo', 'Cleofás'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Qué rey de Asiria sitió a Jerusalén en tiempos del rey Ezequías?', options: ['Senaquerib', 'Sargón II', 'Tiglart-pileser', 'Esarjadón'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Cómo se llamaba la profetisa que reconoció al niño Jesús cuando fue presentado en el Templo?', options: ['Ana', 'Isabel', 'Miriám', 'Huldah'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿En qué lugar fue ungido David como rey en secreto por el profeta Samuel?', options: ['Belén', 'Hebrón', 'Jerusalén', 'Gabaón'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Cómo se llamaba el esclavo por el cual Pablo escribió una carta a su amo Filemón?', options: ['Onésimo', 'Tíquico', 'Epafras', 'Arquipo'], correctAnswerIndex: 0, difficulty: 4),
-  Question(question: '¿Cuál es el único libro del Nuevo Testamento clasificado puramente como libro profético?', options: ['Apocalipsis', 'Hebreos', 'Hechos', 'Judas'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Cómo se llamaba el monte donde Abraham fue a sacrificar a Isaac?', options: ['Monte Sinaí', 'Monte Carmelo', 'Monte Moriah', 'Monte de los Olivos'], correctAnswerIndex: 2, difficulty: 4),
+  const Question(question: '¿En qué idioma se escribió originalmente la mayor parte del Nuevo Testamento?', options: ['Hebreo', 'Arameo', 'Griego Koiné', 'Latín'], correctAnswerIndex: 2, difficulty: 4),
+  const Question(question: '¿Qué juez de Israel usó vellones de lana para pedir una señal a Dios?', options: ['Sansón', 'Gedeón', 'Jefté', 'Barac'], correctAnswerIndex: 1, difficulty: 4),
+  const Question(question: '¿Cuál era el verdadero nombre de Pablo de Tarso antes de su conversión?', options: ['Saulo', 'Silas', 'Simón', 'Samuel'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Quién fue el rey de Salem y sacerdote del Dios Altísimo que bendijo a Abram?', options: ['Melquisedec', 'Jetro', 'Balaam', 'Abimelec'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Qué rey judío vio su vida extendida 15 años tras orar fervientemente?', options: ['Ezequías', 'Josías', 'Manasés', 'Uzías'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Cómo se llamaba la sierva que olvidó abrir la puerta a Pedro por la alegría cuando salió de la cárcel?', options: ['Rode', 'Tabita', 'Lidia', 'Priscila'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Quién fue el hombre que cayó de una ventana en Troas mientras Pablo predicaba un largo discurso?', options: ['Eutico', 'Filemón', 'Epafrodito', 'Onésimo'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Cómo se llamaba el suegro de Moisés, sacerdote de Madián?', options: ['Jetro', 'Labán', 'Balaam', 'Melquisedec'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿En qué lugar de la crucifixión Jesús fue colocado, cuyo nombre significa "Lugar de la Calavera"?', options: ['Gólgota', 'Getsemaní', 'Cenáculo', 'Acéldama'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Cuál era el nombre de la madre de Samuel que oró fervientemente en el tabernáculo?', options: ['Penina', 'Ana', 'Séfora', 'Miriam'], correctAnswerIndex: 1, difficulty: 4),
+  const Question(question: '¿Qué rey mandó a quemar el rollo de las profecías escritas por Jeremías con un cortaplumas?', options: ['Joacim', 'Sedequías', 'Ezequías', 'Josías'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Cómo se llamaba la mujer vendedora de púrpura que se convirtió al cristianismo en Filipos?', options: ['Lidia', 'Priscila', 'Febe', 'Evodia'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Cuál fue el nombre del siervo del Sumo Sacerdote a quien Pedro le cortó la oreja?', options: ['Malco', 'Barabás', 'Cornelio', 'Ananías'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Quién fue el padre del rey Saúl?', options: ['Cis', 'Abner', 'Ner', 'Isboset'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Qué profeta menor se casó con una mujer infiel llamada Gomer por mandato divino?', options: ['Oseas', 'Amós', 'Miqueas', 'Hageo'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Cómo se llamaba el lugar donde Jacob luchó con un ángel y recibió el nombre de Israel?', options: ['Peniel', 'Betel', 'Mahanaim', 'Siquem'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Qué rey reinó en el Reino del Norte (Israel) tras la división de la nación?', options: ['Jeroboam', 'Roboam', 'Ezequías', 'Josafat'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Qué libro de la Biblia está escrito completamente como un poema lírico de amor?', options: ['Cantares', 'Eclesiastés', 'Proverbios', 'Lamentaciones'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Quién ayudó a cargar la cruz de Jesús en el camino hacia el Calvario?', options: ['Simón de Cirene', 'José de Arimatea', 'Nicodemo', 'Cleofás'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Qué rey de Asiria sitió a Jerusalén en tiempos del rey Ezequías?', options: ['Senaquerib', 'Sargón II', 'Tiglart-pileser', 'Esarjadón'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Cómo se llamaba la profetisa que reconoció al niño Jesús cuando fue presentado en el Templo?', options: ['Ana', 'Isabel', 'Miriam', 'Huldah'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿En qué lugar fue ungido David como rey en secreto por el profeta Samuel?', options: ['Belén', 'Hebrón', 'Jerusalén', 'Gabaón'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Cómo se llamaba el esclavo por el cual Pablo escribió una carta a su amo Filemón?', options: ['Onésimo', 'Tíquico', 'Epafras', 'Arquipo'], correctAnswerIndex: 0, difficulty: 4),
+  const Question(question: '¿Cuál es el único libro del Nuevo Testamento clasificado puramente como libro profético?', options: ['Apocalipsis', 'Hebreos', 'Hechos', 'Judas'], correctAnswerIndex: 0, difficulty: 4),
 ];
 
 // ============================================
 // APP PRINCIPAL
 // ============================================
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -178,7 +183,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: const Color(0xFF020212),
       ),
-      home: WelcomeScreen(),
+      home: const WelcomeScreen(),
     );
   }
 }
@@ -203,11 +208,77 @@ class MillionaireBoxClipper extends CustomClipper<Path> {
 }
 
 // ============================================
+// BANNER DE ANUNCIOS
+// ============================================
+class BannerAdWidget extends StatefulWidget {
+  const BannerAdWidget({super.key});
+
+  @override
+  State<BannerAdWidget> createState() => _BannerAdWidgetState();
+}
+
+class _BannerAdWidgetState extends State<BannerAdWidget> {
+  BannerAd? _bannerAd;
+  bool _isAdLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBannerAd();
+  }
+
+  void _loadBannerAd() {
+    _bannerAd = BannerAd(
+      adUnitId: "ca-app-pub-3940256099942544/6300978111",
+      size: AdSize.banner,
+      request: const AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (ad) {
+          if (mounted) {
+            setState(() {
+              _isAdLoaded = true;
+            });
+          }
+        },
+        onAdFailedToLoad: (ad, error) {
+          ad.dispose();
+          if (mounted) {
+            setState(() {
+              _isAdLoaded = false;
+            });
+          }
+        },
+      ),
+    );
+    _bannerAd?.load();
+  }
+
+  @override
+  void dispose() {
+    _bannerAd?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isAdLoaded || _bannerAd == null) {
+      return const SizedBox(height: 50);
+    }
+    return SizedBox(
+      height: 50,
+      child: AdWidget(ad: _bannerAd!),
+    );
+  }
+}
+
+// ============================================
 // PANTALLA DE BIENVENIDA
 // ============================================
 class WelcomeScreen extends StatefulWidget {
+  const WelcomeScreen({super.key});
+
   @override
-  _WelcomeScreenState createState() => _WelcomeScreenState();
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
 }
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
@@ -221,8 +292,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   void _playWelcomeMusic() async {
-    await _bgPlayer.setReleaseMode(ReleaseMode.loop);
-    await _bgPlayer.play(AssetSource('sounds/bg_music.mp3'));
+    try {
+      await _bgPlayer.setReleaseMode(ReleaseMode.loop);
+      await _bgPlayer.play(AssetSource('sounds/bg_music.mp3'));
+    } catch (e) {
+      debugPrint("Error reproduciendo música: $e");
+    }
   }
 
   @override
@@ -305,7 +380,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     _bgPlayer.stop();
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (context) => QuizGameScreen()),
+                      MaterialPageRoute(builder: (context) => const QuizGameScreen()),
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -338,8 +413,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 enum AnswerState { normal, selected, correct, wrong }
 
 class QuizGameScreen extends StatefulWidget {
+  const QuizGameScreen({super.key});
+
   @override
-  _QuizGameScreenState createState() => _QuizGameScreenState();
+  State<QuizGameScreen> createState() => _QuizGameScreenState();
 }
 
 class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStateMixin {
@@ -348,10 +425,8 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
   AnswerState answerState = AnswerState.normal;
   bool isLockingAnswer = false;
 
-  // Lista de preguntas seleccionadas aleatoriamente para esta partida específica
   List<Question> gameQuestions = [];
 
-  // Estado de los comodines
   bool isFiftyFiftyUsed = false;
   bool isAudienceUsed = false;
   List<int> hiddenOptions = [];
@@ -375,25 +450,22 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
     _playSuspenseBackground();
   }
 
-  // Lógica para elegir 20 preguntas aleatorias segmentadas por nivel de dificultad
   void _generateRandomQuizList() {
     Random random = Random();
     List<Question> selected = [];
 
-    // Mapeo de preguntas por pregunta (1 a 20) a nivel de dificultad (1 a 4)
     for (int i = 0; i < 20; i++) {
       int difficulty;
       if (i < 5) {
-        difficulty = 1; // Preguntas 1-5: Fácil
+        difficulty = 1;
       } else if (i < 10) {
-        difficulty = 2; // Preguntas 6-10: Medio
+        difficulty = 2;
       } else if (i < 15) {
-        difficulty = 3; // Preguntas 11-15: Difícil
+        difficulty = 3;
       } else {
-        difficulty = 4; // Preguntas 16-20: Experto
+        difficulty = 4;
       }
 
-      // Filtrar banco disponible según dificultad y no repetidas
       List<Question> available = masterQuestionBank
           .where((q) => q.difficulty == difficulty && !selected.contains(q))
           .toList();
@@ -401,7 +473,6 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
       if (available.isNotEmpty) {
         selected.add(available[random.nextInt(available.length)]);
       } else {
-        // Fallback en caso de que no haya suficientes preguntas en un rango
         selected.add(masterQuestionBank[random.nextInt(masterQuestionBank.length)]);
       }
     }
@@ -418,7 +489,7 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
       await _suspensePlayer.setVolume(1.0);
       await _suspensePlayer.play(AssetSource('sounds/suspense.mp3'));
     } catch (e) {
-      print("Error reproduciendo suspense: $e");
+      debugPrint("Error reproduciendo suspense: $e");
     }
   }
 
@@ -428,7 +499,7 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
       await _sfxPlayer.setVolume(1.0);
       await _sfxPlayer.play(AssetSource('sounds/$filename'));
     } catch (e) {
-      print("Error en efecto de sonido: $e");
+      debugPrint("Error en efecto de sonido: $e");
     }
   }
 
@@ -442,7 +513,6 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
     super.dispose();
   }
 
-  // --- COMODINES ---
   void _useFiftyFifty() {
     if (isFiftyFiftyUsed || isLockingAnswer) return;
 
@@ -470,7 +540,7 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
     Random rand = Random();
 
     List<int> percentages = [0, 0, 0, 0];
-    int correctPercent = rand.nextInt(26) + 55; // 55% a 80%
+    int correctPercent = rand.nextInt(26) + 55;
     int remaining = 100 - correctPercent;
 
     percentages[currentQ.correctAnswerIndex] = correctPercent;
@@ -567,7 +637,7 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
               Navigator.pop(context);
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (context) => WelcomeScreen()),
+                MaterialPageRoute(builder: (context) => const WelcomeScreen()),
               );
             },
             child: const Text('SALIR', style: TextStyle(color: Colors.redAccent)),
@@ -593,8 +663,10 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
     _blinkController.repeat(reverse: true);
 
     Timer(const Duration(milliseconds: 2500), () {
-      _blinkController.stop();
-      _checkAnswer();
+      if (mounted) {
+        _blinkController.stop();
+        _checkAnswer();
+      }
     });
   }
 
@@ -617,15 +689,17 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
     _blinkController.repeat(reverse: true);
 
     Timer(const Duration(milliseconds: 2000), () {
-      _blinkController.stop();
-      if (isCorrect) {
-        if (currentQuestionIndex < gameQuestions.length - 1) {
-          _showProgressTreeScreen();
+      if (mounted) {
+        _blinkController.stop();
+        if (isCorrect) {
+          if (currentQuestionIndex < gameQuestions.length - 1) {
+            _showProgressTreeScreen();
+          } else {
+            _showGameOverDialog(win: true);
+          }
         } else {
-          _showGameOverDialog(win: true);
+          _showGameOverDialog(win: false);
         }
-      } else {
-        _showGameOverDialog(win: false);
       }
     });
   }
@@ -639,14 +713,16 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
         ),
       ),
     ).then((_) {
-      setState(() {
-        currentQuestionIndex++;
-        selectedOptionIndex = null;
-        answerState = AnswerState.normal;
-        isLockingAnswer = false;
-        hiddenOptions.clear();
-      });
-      _playSuspenseBackground();
+      if (mounted) {
+        setState(() {
+          currentQuestionIndex++;
+          selectedOptionIndex = null;
+          answerState = AnswerState.normal;
+          isLockingAnswer = false;
+          hiddenOptions.clear();
+        });
+        _playSuspenseBackground();
+      }
     });
   }
 
@@ -692,7 +768,7 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
               Navigator.pop(context);
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (context) => WelcomeScreen()),
+                MaterialPageRoute(builder: (context) => const WelcomeScreen()),
               );
             },
             child: const Text('VOLVER AL INICIO', style: TextStyle(color: Colors.amber)),
@@ -815,6 +891,7 @@ class _QuizGameScreenState extends State<QuizGameScreen> with TickerProviderStat
           ),
         ),
       ),
+      bottomSheet: const BannerAdWidget(),
     );
   }
 
@@ -946,10 +1023,10 @@ class ProgressTreeScreen extends StatelessWidget {
   final bool interactiveMode;
 
   const ProgressTreeScreen({
-    Key? key,
+    super.key,
     required this.currentLevel,
     this.interactiveMode = true,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
